@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="high-contrast">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <title>Olhar Digital — Assistente Mobile</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --text: #FFFFFF;
+      --accent: #FFD600;
+      --accent-text: #000000;
+      --danger: #FF5252;
+      --success: #00E676;
+      --border: #FFD600;
+      --font-scale: 1;
+    }
+
+    [data-theme="yellow-black"] {
+      --bg: #FFD600;
+      --surface: #FFF176;
+      --text: #000000;
+      --accent: #000000;
+      --accent-text: #FFD600;
+      --danger: #B71C1C;
+      --success: #1B5E20;
+      --border: #000000;
+    }
+
+    [data-theme="dark-clean"] {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --text: #F8FAFC;
+      --accent: #38BDF8;
+      --accent-text: #0F172A;
+      --danger: #F87171;
+      --success: #4ADE80;
+      --border: #38BDF8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: calc(18px * var(--font-scale));
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 96px 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    header {
+      padding: 16px;
+      border-bottom: 3px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+
+    .quick-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    main {
+      padding: 16px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    button {
+      width: 100%;
+      min-height: 64px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 12px;
+      border: 3px solid var(--border);
+      background: var(--accent);
+      color: var(--accent-text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    button.secondary {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #000000;
+      border-color: #FFFFFF;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 5px solid #00E5FF;
+      outline-offset: 3px;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      min-height: 58px;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+      border-radius: 12px;
+      border: 3px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .status-box {
+      padding: 14px;
+      border-radius: 10px;
+      border: 2px dashed var(--border);
+      background: var(--bg);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    video, canvas {
+      width: 100%;
+      border-radius: 12px;
+      border: 3px solid var(--border);
+      background: #000;
+      margin-bottom: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Barra inferior fixa estilo app Android nativo */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 3px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 6px;
+      z-index: 30;
+    }
+
+    nav.bottom-nav button {
+      min-height: 62px;
+      margin: 0;
+      padding: 6px 4px;
+      font-size: 0.78rem;
+      border-width: 2px;
+      flex-direction: column;
+    }
+
+    nav.bottom-nav button[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+      text-decoration: underline;
+    }
+
+    nav.bottom-nav button[aria-selected="false"] {
+      background: var(--bg);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Regiões de anúncio imediato para TalkBack -->
+  <div id="live-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+  <div id="live-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header>
+    <h1>Olhar Digital Mobile</h1>
+    <div class="quick-bar">
+      <button type="button" class="secondary" id="btn-time" aria-label="Ouvir hora e data atual">
+        Hora e Data
+      </button>
+      <button type="button" class="danger" id="btn-stop-speech" aria-label="Parar voz imediatamente">
+        Parar Voz
+      </button>
+    </div>
+    <button type="button" id="btn-install" class="hidden" style="margin-top:10px; margin-bottom:0;">
+      Instalar Aplicativo no Celular
+    </button>
+  </header>
+
+  <main id="main-content">
+
+    <!-- ABA 1: CÂMERA (COR E LUZ) -->
+    <section id="panel-camera" class="card" role="tabpanel" aria-labelledby="tab-camera">
+      <h2>1. Câmera: Cor e Luminosidade</h2>
+      <p>Use a câmera traseira do celular para identificar cores predominantes e saber se as luzes do ambiente estão acesas ou apagadas.</p>
+      <button type="button" id="btn-start-cam">Ligar Câmera Traseira</button>
+      <video id="video" playsinline autoplay muted class="hidden"></video>
+      <canvas id="canvas" width="160" height="120" class="hidden"></canvas>
+      <button type="button" id="btn-analyze-cam" class="secondary">Ler Cor e Luz Agora</button>
+      <div id="cam-result" class="status-box" role="status">Câmera desligada. Toque em Ligar Câmera Traseira.</div>
+    </section>
+
+    <!-- ABA 2: LEITOR DE TEXTO -->
+    <section id="panel-reader" class="card hidden" role="tabpanel" aria-labelledby="tab-reader">
+      <h2>2. Leitor de Textos e Arquivos</h2>
+      <label for="file-input" style="display:block; font-weight:700; margin-bottom:6px;">Abrir arquivo de texto (.txt):</label>
+      <input type="file" id="file-input" accept=".txt,text/plain" />
+
+      <label for="reader-text" style="display:block; font-weight:700; margin-bottom:6px;">Texto para leitura em voz alta:</label>
+      <textarea id="reader-text" placeholder="Cole aqui um texto, mensagem ou abra um arquivo .txt para ouvir."></textarea>
+
+      <label for="speech-rate" style="display:block; font-weight:700; margin-bottom:6px;">Velocidade da voz:</label>
+      <select id="speech-rate">
+        <option value="0.8">Lenta (0.8x)</option>
+        <option value="1" selected>Normal (1.0x)</option>
+        <option value="1.3">Rápida (1.3x)</option>
+        <option value="1.6">Muito Rápida (1.6x)</option>
+        <option value="2.0">Máxima (2.0x)</option>
+      </select>
+
+      <button type="button" id="btn-read-all">Ler Texto Completo</button>
+      <button type="button" class="secondary" id="btn-read-next">Ler Próximo Parágrafo</button>
+    </section>
+
+    <!-- ABA 3: DITADO E NOTAS -->
+    <section id="panel-notes" class="card hidden" role="tabpanel" aria-labelledby="tab-notes">
+      <h2>3. Ditado por Voz e Notas</h2>
+      <button type="button" id="btn-dictate">Iniciar Ditado pelo Microfone</button>
+      <label for="notes-area" style="display:block; font-weight:700; margin-bottom:6px;">Suas anotações salvas no aparelho:</label>
+      <textarea id="notes-area" placeholder="O texto falado aparecerá aqui automaticamente..."></textarea>
+      <button type="button" class="secondary" id="btn-read-notes">Ouvir Anotações</button>
+      <button type="button" class="secondary" id="btn-clear-notes">Apagar Anotações</button>
+    </section>
+
+    <!-- ABA 4: VISUAL E CONTRASTE -->
+    <section id="panel-visual" class="card hidden" role="tabpanel" aria-labelledby="tab-visual">
+      <h2>4. Lupa de Tela e Alto Contraste</h2>
+      <button type="button" id="btn-zoom-in">Aumentar Tamanho da Letra</button>
+      <button type="button" class="secondary" id="btn-zoom-out">Diminuir Tamanho da Letra</button>
+
+      <label for="theme-select" style="display:block; font-weight:700; margin-bottom:6px;">Esquema de cores:</label>
+      <select id="theme-select">
+        <option value="high-contrast">Fundo Preto com Letra Amarela (Padrão)</option>
+        <option value="yellow-black">Fundo Amarelo com Letra Preta</option>
+        <option value="dark-clean">Azul Escuro Suave</option>
+      </select>
+    </section>
+
+    <!-- ABA 5: UTILITÁRIOS (TEMPORIZADOR E AJUDA) -->
+    <section id="panel-tools" class="card hidden" role="tabpanel" aria-labelledby="tab-tools">
+      <h2>5. Temporizador Falante</h2>
+      <label for="timer-seconds" style="display:block; font-weight:700; margin-bottom:6px;">Tempo em segundos (ex: 60 para 1 minuto):</label>
+      <input type="number" id="timer-seconds" value="60" min="5" max="3600" />
+      <button type="button" id="btn-start-timer">Iniciar Contagem Regressiva</button>
+      <div id="timer-status" class="status-box" role="status">Nenhum temporizador ativo.</div>
+    </section>
+
+  </main>
+
+  <!-- Navegação inferior estilo Android -->
+  <nav class="bottom-nav" role="tablist" aria-label="Menu principal de ferramentas">
+    <button type="button" role="tab" id="tab-camera" aria-selected="true" data-target="panel-camera">Câmera</button>
+    <button type="button" role="tab" id="tab-reader" aria-selected="false" data-target="panel-reader">Leitor</button>
+    <button type="button" role="tab" id="tab-notes" aria-selected="false" data-target="panel-notes">Ditado</button>
+    <button type="button" role="tab" id="tab-visual" aria-selected="false" data-target="panel-visual">Tela</button>
+    <button type="button" role="tab" id="tab-tools" aria-selected="false" data-target="panel-tools">Tempo</button>
+  </nav>
+
+  <script>
+    // Registro do Service Worker para funcionar offline no Android
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Prompt de instalação nativa no Android (Adicionar à tela inicial)
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById('btn-install');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.classList.remove('hidden');
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.classList.add('hidden');
+    });
+
+    // Feedback tátil (vibração curta no Android) + Áudio Web Audio API
+    function vibrate(pattern = [40]) {
+      if ('vibrate' in navigator) navigator.vibrate(pattern);
+    }
+
+    function beep(freq = 660, duration = 0.12) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // Síntese de Voz em Português do Brasil + TalkBack Live Region
+    const liveAssertive = document.getElementById('live-assertive');
+    function speak(text, interrupt = true) {
+      liveAssertive.textContent = '';
+      setTimeout(() => { liveAssertive.textContent = text; }, 30);
+
+      if (!('speechSynthesis' in window)) return;
+      if (interrupt) window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'pt-BR';
+      utter.rate = parseFloat(document.getElementById('speech-rate')?.value || '1');
+      window.speechSynthesis.speak(utter);
+    }
+
+    document.getElementById('btn-stop-speech').addEventListener('click', () => {
+      vibrate([80]);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      liveAssertive.textContent = 'Voz interrompida.';
+    });
+
+    // Hora e Data
+    document.getElementById('btn-time').addEventListener('click', () => {
+      vibrate([40]);
+      beep(780, 0.1);
+      const agora = new Date();
+      const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const data = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      speak(`Agora são ${hora}, ${data}.`);
+    });
+
+    // Navegação entre abas
+    const tabs = document.querySelectorAll('nav.bottom-nav button');
+    const panels = document.querySelectorAll('main section');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        vibrate([35]);
+        beep(580, 0.08);
+        tabs.forEach((t) => t.setAttribute('aria-selected', 'false'));
+        panels.forEach((p) => p.classList.add('hidden'));
+
+        tab.setAttribute('aria-selected', 'true');
+        const target = document.getElementById(tab.dataset.target);
+        target.classList.remove('hidden');
+        const heading = target.querySelector('h2')?.textContent || tab.textContent;
+        speak(`Aba ${heading} aberta.`);
+      });
+    });
+
+    // 1. CÂMERA TRASEIRA (COR E LUMINOSIDADE)
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const camResult = document.getElementById('cam-result');
+    let stream = null;
+
+    document.getElementById('btn-start-cam').addEventListener('click', async () => {
+      vibrate([50]);
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        camResult.textContent = 'Câmera traseira ativa. Aponte o celular e toque em Ler Cor e Luz Agora.';
+        speak('Câmera traseira ligada. Aponte para o objeto ou ambiente e toque em Ler Cor e Luz Agora.');
+      } catch (err) {
+        camResult.textContent = 'Não foi possível acessar a câmera. Verifique a permissão no Android.';
+        speak('Erro ao acessar a câmera. Verifique as permissões do navegador.');
+      }
+    });
+
+    function classifyColor(r, g, b) {
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+
+      if (lum < 42) return 'Preto ou ambiente muito escuro';
+      if (lum > 215 && (max - min) < 30) return 'Branco ou muito claro';
+      if ((max - min) < 25) return lum > 128 ? 'Cinza claro' : 'Cinza escuro';
+
+      if (r > g && r > b) {
+        if (g > 140 && b < 90) return 'Amarelo';
+        if (g > 75 && b < 70) return 'Laranja';
+        return 'Vermelho';
+      }
+      if (g > r && g > b) return 'Verde';
+      if (b > r && b > g) return 'Azul';
+      return 'Tom misto';
+    }
+
+    document.getElementById('btn-analyze-cam').addEventListener('click', () => {
+      vibrate([40, 30, 40]);
+      if (!stream) {
+        speak('Ligue a câmera traseira primeiro.');
+        return;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (let i = 0; i < data.length; i += 16) {
+        rSum += data[i];
+        gSum += data[i + 1];
+        bSum += data[i + 2];
+        count++;
+      }
+
+      const r = Math.round(rSum / count);
+      const g = Math.round(gSum / count);
+      const b = Math.round(bSum / count);
+      const brightness = Math.round(((0.299 * r + 0.587 * g + 0.114 * b) / 255) * 100);
+      const colorName = classifyColor(r, g, b);
+      const lightDesc = brightness < 25 ? 'ambiente escuro' : brightness < 60 ? 'iluminação moderada' : 'ambiente bem iluminado';
+
+      const msg = `Cor predominante: ${colorName}. Luminosidade de ${brightness} por cento, ${lightDesc}.`;
+      camResult.textContent = msg;
+      speak(msg);
+    });
+
+    // 2. LEITOR DE TEXTOS E ARQUIVOS
+    let paragraphIndex = 0;
+    const readerText = document.getElementById('reader-text');
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        readerText.value = reader.result;
+        paragraphIndex = 0;
+        speak(`Arquivo ${file.name} carregado com sucesso. Toque em Ler Texto Completo.`);
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    document.getElementById('btn-read-all').addEventListener('click', () => {
+      vibrate([40]);
+      const txt = readerText.value.trim();
+      if (!txt) {
+        speak('O campo de texto está vazio. Cole um texto ou abra um arquivo.');
+        return;
+      }
+      speak(txt);
+    });
+
+    document.getElementById('btn-read-next').addEventListener('click', () => {
+      vibrate([40]);
+      const paragraphs = readerText.value.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+      if (paragraphs.length === 0) {
+        speak('Nenhum parágrafo encontrado.');
+        return;
+      }
+      if (paragraphIndex >= paragraphs.length) paragraphIndex = 0;
+      speak(`Parágrafo ${paragraphIndex + 1} de ${paragraphs.length}: ${paragraphs[paragraphIndex]}`);
+      paragraphIndex++;
+    });
+
+    // 3. DITADO POR VOZ E NOTAS LOCAIS
+    const notesArea = document.getElementById('notes-area');
+    notesArea.value = localStorage.getItem('olhar_digital_notes') || '';
+    notesArea.addEventListener('input', () => {
+      localStorage.setItem('olhar_digital_notes', notesArea.value);
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    document.getElementById('btn-dictate').addEventListener('click', () => {
+      vibrate([60]);
+      if (!SpeechRecognition) {
+        speak('O reconhecimento de voz não está disponível neste navegador. Use o teclado por voz do Android.');
+        return;
+      }
+      const rec = new SpeechRecognition();
+      rec.lang = 'pt-BR';
+      rec.interimResults = false;
+      speak('Pode falar após o sinal.');
+      setTimeout(() => {
+        beep(880, 0.15);
+        rec.start();
+      }, 900);
+
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        notesArea.value = (notesArea.value ? notesArea.value + '\n' : '') + transcript;
+        localStorage.setItem('olhar_digital_notes', notesArea.value);
+        vibrate([40, 40]);
+        speak(`Anotado: ${transcript}`);
+      };
+
+      rec.onerror = () => {
+        speak('Não consegui ouvir. Tente falar mais perto do microfone.');
+      };
+    });
+
+    document.getElementById('btn-read-notes').addEventListener('click', () => {
+      vibrate([40]);
+      const txt = notesArea.value.trim();
+      speak(txt ? `Suas notas: ${txt}` : 'Você ainda não tem anotações salvas.');
+    });
+
+    document.getElementById('btn-clear-notes').addEventListener('click', () => {
+      vibrate([100]);
+      notesArea.value = '';
+      localStorage.removeItem('olhar_digital_notes');
+      speak('Todas as anotações foram apagadas.');
+    });
+
+    // 4. LUPA DE TELA E CONTRASTE
+    let scale = 1;
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      vibrate([30]);
+      scale = Math.min(1.8, +(scale + 0.15).toFixed(2));
+      document.documentElement.style.setProperty('--font-scale', scale);
+      speak(`Tamanho da fonte em ${Math.round(scale * 100)} por cento.`);
+    });
+
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      vibrate([30]);
+      scale = Math.max(0.85, +(scale - 0.15).toFixed(2));
+      document.documentElement.style.setProperty('--font-scale', scale);
+      speak(`Tamanho da fonte em ${Math.round(scale * 100)} por cento.`);
+    });
+
+    document.getElementById('theme-select').addEventListener('change', (e) => {
+      vibrate([40]);
+      document.documentElement.setAttribute('data-theme', e.target.value);
+      speak('Esquema de cores alterado.');
+    });
+
+    // 5. TEMPORIZADOR FALANTE
+    let timerId = null;
+    const timerStatus = document.getElementById('timer-status');
+    document.getElementById('btn-start-timer').addEventListener('click', () => {
+      vibrate([50]);
+      clearInterval(timerId);
+      let remaining = parseInt(document.getElementById('timer-seconds').value, 10) || 60;
+      speak(`Temporizador iniciado para ${remaining} segundos.`);
+      timerStatus.textContent = `Restam ${remaining} segundos.`;
+
+      timerId = setInterval(() => {
+        remaining--;
+        timerStatus.textContent = `Restam ${remaining} segundos.`;
+        if (remaining === 10) speak('Dez segundos restantes.', false);
+        if (remaining <= 0) {
+          clearInterval(timerId);
+          timerStatus.textContent = 'Tempo esgotado!';
+          vibrate([300, 150, 300, 150, 300]);
+          beep(980, 0.4);
+          speak('Atenção! O tempo do temporizador terminou.');
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
